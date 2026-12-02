@@ -192,6 +192,18 @@
     font-weight: 700;
   }
   .q-topic { font-size: 0.85rem; color: #64748b; font-weight: 600; }
+  .question-image-box {
+    margin-bottom: 16px;
+    text-align: center;
+  }
+  .question-image-box img {
+    max-width: 100%;
+    max-height: 290px;
+    border-radius: 10px;
+    border: 2px solid #e2e8f0;
+    object-fit: contain;
+    background: #fff;
+  }
   .question-text {
     font-size: 1.15rem;
     line-height: 1.7;
@@ -401,7 +413,7 @@
 
   .admin-split {
     display: grid;
-    grid-template-columns: 400px 1fr;
+    grid-template-columns: 420px 1fr;
     gap: 20px;
     align-items: start;
   }
@@ -422,17 +434,40 @@
     margin-bottom: 8px;
     gap: 8px;
   }
+  .img-upload-box {
+    border: 2px dashed #94a3b8;
+    border-radius: 10px;
+    padding: 12px;
+    background: #f8fafc;
+    text-align: center;
+  }
+  .img-preview-wrap {
+    margin-top: 10px;
+    display: none;
+    position: relative;
+  }
+  .img-preview-wrap img {
+    max-width: 100%;
+    max-height: 160px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+  }
 
   /* Security Warning Modal */
   .modal-overlay {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.88);
+    background: rgba(15, 23, 42, 0.92);
     z-index: 9999;
     align-items: center;
     justify-content: center;
     padding: 20px;
+    animation: flashDanger 0.6s infinite alternate;
+  }
+  @keyframes flashDanger {
+    from { background: rgba(127, 29, 29, 0.9); }
+    to { background: rgba(15, 23, 42, 0.94); }
   }
   .modal-box {
     background: #fff;
@@ -442,8 +477,9 @@
     padding: 28px;
     text-align: center;
     border-top: 8px solid var(--danger);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.45);
   }
-  .modal-box h2 { color: var(--danger); margin-bottom: 10px; }
+  .modal-box h2 { color: var(--danger); margin-bottom: 10px; font-size: 1.35rem; }
   .modal-box p { color: #334155; line-height: 1.6; margin-bottom: 20px; font-size: 0.95rem; }
 </style>
 </head>
@@ -473,12 +509,12 @@
       <p class="sub">Penilaian Harian Berbasis Komputer (CBT)</p>
 
       <div class="rules-box">
-        <strong>⚠️ Sistem Keamanan Ujian Aktif:</strong>
+        <strong>⚠️ Sistem Keamanan & Alarm Anti-Curang Aktif:</strong>
         <ul>
           <li>Ujian berjalan dalam mode <strong>Layar Penuh (Fullscreen)</strong>.</li>
-          <li>Dilarang pindah tab, membuka aplikasi lain, atau meminimalkan browser.</li>
-          <li>Klik kanan, salin teks (<em>copy-paste</em>), dan <em>shortcut</em> keyboard diblokir.</li>
-          <li>Pelanggaran tercatat otomatis ke akun laporan guru.</li>
+          <li>Dilarang pindah tab, membuka aplikasi lain, atau mengecilkan browser.</li>
+          <li><strong>Jika melanggar, alarm sirine berbunyi keras &amp; perangkat bergetar!</strong></li>
+          <li>Pelanggaran tercatat otomatis ke laporan akun guru.</li>
         </ul>
       </div>
 
@@ -508,8 +544,8 @@
 
     <!-- Form Login Guru / Admin -->
     <div id="adminLoginForm" style="display:none;">
-      <h1>Portal Guru & Admin</h1>
-      <p class="sub">Kelola Bank Soal, Pengaturan & Rekap Nilai Siswa</p>
+      <h1>Portal Guru &amp; Admin</h1>
+      <p class="sub">Kelola Bank Soal, Gambar Soal &amp; Rekap Nilai Siswa</p>
 
       <div class="form-group">
         <label for="adminUsername">Nama Guru / Admin</label>
@@ -532,6 +568,9 @@
         <span class="q-topic" id="qTopicLabel">Bilangan Bulat</span>
       </div>
 
+      <div class="question-image-box" id="questionImageBox" style="display:none;">
+        <img id="questionImageEl" src="" alt="Gambar Ilustrasi Soal">
+      </div>
       <div class="question-text" id="questionText">Memuat soal...</div>
       <div class="options-list" id="optionsContainer"></div>
 
@@ -551,7 +590,7 @@
         <span><i class="dot" style="background:#fff; border:1px solid #cbd5e1"></i> Belum Dijawab</span>
       </div>
       <hr style="margin:18px 0; border:none; border-top:1px solid #e2e8f0;">
-      <button class="btn btn-success btn-block" onclick="confirmSubmit()">✔ Selesai & Kumpulkan</button>
+      <button class="btn btn-success btn-block" onclick="confirmSubmit()">✔ Selesai &amp; Kumpulkan</button>
     </div>
   </div>
 
@@ -572,7 +611,7 @@
       <div class="stat-box" style="color:var(--warning)"><strong id="statViolation">0</strong><span>Pelanggaran Keamanan</span></div>
     </div>
 
-    <h3 style="margin-bottom:14px;">📋 Rincian Jawaban & Pembahasan</h3>
+    <h3 style="margin-bottom:14px;">📋 Rincian Jawaban &amp; Pembahasan</h3>
     <div id="reviewContainer"></div>
 
     <button class="btn btn-primary btn-block" style="margin-top:20px;" onclick="logoutToHome()">🔄 Kembali ke Halaman Login</button>
@@ -582,23 +621,23 @@
   <div class="admin-screen" id="adminScreen">
     <div class="admin-header">
       <div>
-        <h2 style="color:var(--primary); font-size:1.35rem;">👩‍🏫 Dashboard Guru & Admin Ujian</h2>
+        <h2 style="color:var(--primary); font-size:1.35rem;">👩‍🏫 Dashboard Guru &amp; Admin Ujian</h2>
         <p style="font-size:0.88rem; color:#64748b;" id="adminWelcomeText">Selamat datang, Guru Matematika</p>
       </div>
       <button class="btn btn-outline" onclick="logoutToHome()">🚪 Keluar / Logout</button>
     </div>
 
     <div class="admin-nav">
-      <button class="admin-tab active" id="navRecap" onclick="switchAdminTab('recap')">📊 Rekap Nilai & Pelanggaran Siswa</button>
+      <button class="admin-tab active" id="navRecap" onclick="switchAdminTab('recap')">📊 Rekap Nilai &amp; Pelanggaran Siswa</button>
       <button class="admin-tab" id="navQuestions" onclick="switchAdminTab('questions')">📝 Kelola Bank Soal (<span id="totalQBadge">0</span>)</button>
-      <button class="admin-tab" id="navSettings" onclick="switchAdminTab('settings')">⚙️ Pengaturan Token & Waktu</button>
+      <button class="admin-tab" id="navSettings" onclick="switchAdminTab('settings')">⚙️ Pengaturan &amp; Tes Alarm</button>
     </div>
 
     <!-- TAB A: REKAP NILAI & LOG PELANGGARAN -->
     <div class="card" id="adminTabRecap">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
         <div>
-          <h3>Rekapitulasi Hasil & Keamanan Ujian Siswa</h3>
+          <h3>Rekapitulasi Hasil &amp; Keamanan Ujian Siswa</h3>
           <p style="font-size:0.85rem; color:#64748b;">Mencatat nilai akhir, jumlah benar/salah, dan riwayat pelanggaran kecurangan siswa.</p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -637,7 +676,7 @@
       </div>
     </div>
 
-    <!-- TAB B: KELOLA BANK SOAL (INPUT / EDIT / HAPUS) -->
+    <!-- TAB B: KELOLA BANK SOAL (INPUT / EDIT / GAMBAR / HAPUS) -->
     <div id="adminTabQuestions" style="display:none;">
       <div class="admin-split">
         <!-- Form Tambah / Edit Soal -->
@@ -647,8 +686,25 @@
 
           <div class="form-group">
             <label>Topik / Materi</label>
-            <input type="text" id="qTopicInput" placeholder="Contoh: Aljabar / Bilangan Bulat">
+            <input type="text" id="qTopicInput" placeholder="Contoh: Geometri / Bangun Datar">
           </div>
+
+          <!-- Sisipkan Gambar Soal -->
+          <div class="form-group">
+            <label>🖼️ Gambar Soal (Opsional — Bangun Datar, Grafik, Tabel)</label>
+            <div class="img-upload-box">
+              <input type="file" id="qImageFileInput" accept="image/*" onchange="handleImageUpload(event)" style="border:none; padding:4px; font-size:0.85rem;">
+              <div style="font-size:0.78rem; color:#64748b; margin-top:4px;">Atau tempel link URL gambar di bawah ini:</div>
+              <input type="text" id="qImageUrlInput" placeholder="https://contoh.com/gambar-segitiga.png" oninput="handleImageUrlInput(this.value)" style="margin-top:6px; font-size:0.85rem; padding:7px 10px;">
+              <div class="img-preview-wrap" id="imgPreviewWrap">
+                <img id="imgPreviewEl" src="" alt="Pratinjau Gambar Soal">
+                <div style="margin-top:6px;">
+                  <button type="button" class="btn btn-danger btn-sm" onclick="removeSelectedImage()">✖ Hapus Gambar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="form-group">
             <label>Pertanyaan (Mendukung HTML: &lt;sup&gt;2&lt;/sup&gt;, &amp;radic;, &amp;deg;)</label>
             <textarea id="qTextInput" rows="3" placeholder="Tulis bunyi soal matematika di sini..."></textarea>
@@ -694,7 +750,7 @@
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
             <div>
               <h3>Daftar Bank Soal Aktif</h3>
-              <p style="font-size:0.84rem; color:#64748b;">Klik Edit untuk mengubah soal atau Hapus untuk membuang soal.</p>
+              <p style="font-size:0.84rem; color:#64748b;">Klik Edit untuk mengubah soal/gambar atau Hapus untuk membuang soal.</p>
             </div>
             <button class="btn btn-warning btn-sm" onclick="copyQuestionsCodeForGitHub()">📋 Salin Kode Soal untuk GitHub</button>
           </div>
@@ -703,9 +759,9 @@
       </div>
     </div>
 
-    <!-- TAB C: PENGATURAN UJIAN -->
+    <!-- TAB C: PENGATURAN UJIAN & TES ALARM -->
     <div class="card" id="adminTabSettings" style="display:none; max-width:560px;">
-      <h3 style="margin-bottom:16px;">⚙️ Pengaturan Keamanan & Waktu Ujian</h3>
+      <h3 style="margin-bottom:16px;">⚙️ Pengaturan Keamanan &amp; Waktu Ujian</h3>
       <div class="form-group">
         <label>Token Masuk Siswa</label>
         <input type="text" id="setTokenInput" value="MTK2026">
@@ -724,6 +780,7 @@
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:18px;">
         <button class="btn btn-primary" onclick="saveExamSettings()">💾 Simpan Pengaturan</button>
+        <button class="btn btn-danger" onclick="testAlarmAndVibration()">🔊 Tes Bunyi &amp; Getar Pelanggaran</button>
         <button class="btn btn-outline" onclick="resetDefaultBank()">🔄 Kembalikan Soal Bawaan</button>
       </div>
     </div>
@@ -733,13 +790,86 @@
 <!-- MODAL PERINGATAN KECURANGAN -->
 <div class="modal-overlay" id="cheatModal">
   <div class="modal-box">
-    <h2>🚨 PERINGATAN KEAMANAN!</h2>
+    <h2>🚨 ALARM PELANGGARAN TERDETEKSI!</h2>
     <p id="cheatMessage">Anda terdeteksi meninggalkan layar ujian! Tindakan ini dicatat sebagai pelanggaran.</p>
-    <button class="btn btn-primary btn-block" onclick="resumeExamFullscreen()">Saya Mengerti & Lanjutkan Ujian</button>
+    <button class="btn btn-primary btn-block" onclick="resumeExamFullscreen()">Matikan Alarm &amp; Lanjutkan Ujian</button>
   </div>
 </div>
 
 <script>
+// ================= SISTEM ALARM SUARA & GETARAN =================
+let audioCtx = null;
+let alarmLoopInterval = null;
+
+function initAudioContext() {
+  if (!audioCtx) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (AudioContextClass) {
+      audioCtx = new AudioContextClass();
+    }
+  }
+  if (audioCtx && audioCtx.state === "suspended") {
+    audioCtx.resume().catch(() => {});
+  }
+}
+
+function playSingleSirenPulse() {
+  // Getarkan HP / perangkat jika mendukung Vibration API
+  if (navigator.vibrate) {
+    navigator.vibrate([450, 150, 450, 150, 600]);
+  }
+
+  // Bunyikan sirine peringatan keras menggunakan Web Audio API
+  try {
+    initAudioContext();
+    if (!audioCtx) return;
+
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(780, now);
+    osc.frequency.linearRampToValueAtTime(1250, now + 0.25);
+    osc.frequency.linearRampToValueAtTime(780, now + 0.5);
+    osc.frequency.linearRampToValueAtTime(1250, now + 0.75);
+
+    gain.gain.setValueAtTime(0.45, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.85);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start(now);
+    osc.stop(now + 0.85);
+  } catch (e) {
+    // Abaikan jika perangkat membisukan audio
+  }
+}
+
+function startContinuousAlarm() {
+  stopContinuousAlarm();
+  playSingleSirenPulse();
+  alarmLoopInterval = setInterval(() => {
+    playSingleSirenPulse();
+  }, 1100);
+}
+
+function stopContinuousAlarm() {
+  if (alarmLoopInterval) {
+    clearInterval(alarmLoopInterval);
+    alarmLoopInterval = null;
+  }
+  if (navigator.vibrate) {
+    navigator.vibrate(0);
+  }
+}
+
+function testAlarmAndVibration() {
+  playSingleSirenPulse();
+  alert("Bunyi alarm peringatan dan getaran perangkat telah diuji!");
+}
+
 // ================= DATA BAWAAN (DEFAULT) =================
 const DEFAULT_SETTINGS = {
   token: "MTK2026",
@@ -751,6 +881,7 @@ const DEFAULT_SETTINGS = {
 const DEFAULT_BANK_SOAL = [
   {
     topic: "Bilangan Bulat",
+    image: "",
     question: "Hasil dari -18 + 25 &minus; (-12) adalah ....",
     options: ["-19", "-5", "19", "31"],
     answer: 2,
@@ -758,6 +889,7 @@ const DEFAULT_BANK_SOAL = [
   },
   {
     topic: "Operasi Campuran",
+    image: "",
     question: "Suhu di dalam kulkas sebelum dihidupkan adalah 24&deg;C. Setelah dihidupkan, suhunya turun 3&deg;C setiap 4 menit. Suhu kulkas setelah 20 menit adalah ....",
     options: ["9&deg;C", "12&deg;C", "15&deg;C", "39&deg;C"],
     answer: 0,
@@ -765,6 +897,7 @@ const DEFAULT_BANK_SOAL = [
   },
   {
     topic: "Bentuk Aljabar",
+    image: "",
     question: "Bentuk sederhana dari 5x &minus; 3y + 7 &minus; 2x + 8y &minus; 10 adalah ....",
     options: ["3x + 5y &minus; 3", "3x &minus; 11y &minus; 3", "7x + 5y + 17", "3x + 5y + 3"],
     answer: 0,
@@ -772,6 +905,7 @@ const DEFAULT_BANK_SOAL = [
   },
   {
     topic: "Persamaan Linear Satu Variabel",
+    image: "",
     question: "Nilai x yang memenuhi persamaan 3(2x &minus; 4) = 4x + 6 adalah ....",
     options: ["3", "6", "9", "12"],
     answer: 2,
@@ -779,6 +913,7 @@ const DEFAULT_BANK_SOAL = [
   },
   {
     topic: "Perbandingan Senilai",
+    image: "",
     question: "Sebuah mobil memerlukan 6 liter bensin untuk menempuh jarak 72 km. Jika mobil tersebut menghabiskan 15 liter bensin, jarak yang ditempuh adalah ....",
     options: ["150 km", "160 km", "180 km", "210 km"],
     answer: 2,
@@ -786,6 +921,7 @@ const DEFAULT_BANK_SOAL = [
   },
   {
     topic: "Aritmetika Sosial",
+    image: "",
     question: "Harga sebuah tas setelah mendapat diskon 20% adalah Rp160.000,00. Harga tas sebelum diskon adalah ....",
     options: ["Rp180.000,00", "Rp192.000,00", "Rp200.000,00", "Rp220.000,00"],
     answer: 2,
@@ -793,6 +929,7 @@ const DEFAULT_BANK_SOAL = [
   },
   {
     topic: "Garis dan Sudut",
+    image: "",
     question: "Besar penyiku suatu sudut adalah 32&deg;. Besar pelurus sudut tersebut adalah ....",
     options: ["58&deg;", "122&deg;", "148&deg;", "158&deg;"],
     answer: 1,
@@ -800,6 +937,7 @@ const DEFAULT_BANK_SOAL = [
   },
   {
     topic: "Segiempat & Segitiga",
+    image: "",
     question: "Keliling sebuah persegi panjang adalah 54 cm. Jika panjangnya 15 cm, maka luas persegi panjang tersebut adalah ....",
     options: ["120 cm<sup>2</sup>", "180 cm<sup>2</sup>", "270 cm<sup>2</sup>", "360 cm<sup>2</sup>"],
     answer: 1,
@@ -807,6 +945,7 @@ const DEFAULT_BANK_SOAL = [
   },
   {
     topic: "Teorema Pythagoras",
+    image: "",
     question: "Sebuah segitiga siku-siku memiliki panjang sisi siku-siku 9 cm dan 12 cm. Panjang sisi miring (hipotenusa) segitiga tersebut adalah ....",
     options: ["13 cm", "15 cm", "17 cm", "21 cm"],
     answer: 1,
@@ -814,6 +953,7 @@ const DEFAULT_BANK_SOAL = [
   },
   {
     topic: "Statistika",
+    image: "",
     question: "Nilai rata-rata ulangan Matematika 4 siswa adalah 80. Jika nilai Adi digabungkan, rata-ratanya menjadi 82. Nilai ulangan Adi adalah ....",
     options: ["84", "86", "88", "90"],
     answer: 3,
@@ -823,9 +963,9 @@ const DEFAULT_BANK_SOAL = [
 
 // ================= PENYIMPANAN LOKAL (LOCALSTORAGE) =================
 const STORAGE_KEYS = {
-  QUESTIONS: "cbt_mtk_questions_v2",
-  RECAPS: "cbt_mtk_recaps_v2",
-  SETTINGS: "cbt_mtk_settings_v2"
+  QUESTIONS: "cbt_mtk_questions_v3",
+  RECAPS: "cbt_mtk_recaps_v3",
+  SETTINGS: "cbt_mtk_settings_v3"
 };
 
 function getSettings() {
@@ -839,7 +979,11 @@ function getBankSoal() {
 }
 
 function saveBankSoal(list) {
-  localStorage.setItem(STORAGE_KEYS.QUESTIONS, JSON.stringify(list));
+  try {
+    localStorage.setItem(STORAGE_KEYS.QUESTIONS, JSON.stringify(list));
+  } catch (e) {
+    alert("Penyimpanan browser penuh! Gunakan gambar dengan ukuran lebih kecil atau gunakan URL gambar.");
+  }
 }
 
 function getRecaps() {
@@ -862,6 +1006,7 @@ let violations = 0;
 let violationLogs = [];
 let examActive = false;
 let studentInfo = { name: "", className: "" };
+let currentUploadedImageBase64 = "";
 
 // ================= NAVIGASI LOGIN =================
 function switchLoginRole(role) {
@@ -873,6 +1018,7 @@ function switchLoginRole(role) {
 
 function logoutToHome() {
   examActive = false;
+  stopContinuousAlarm();
   clearInterval(timerInterval);
   document.body.classList.remove("exam-mode");
   document.getElementById("loginScreen").style.display = "block";
@@ -913,6 +1059,9 @@ function startExam() {
     alert("Token ujian salah! Silakan periksa kembali token dari guru.");
     return;
   }
+
+  // Aktifkan izin AudioContext saat interaksi klik pertama siswa
+  initAudioContext();
 
   studentInfo = { name, className };
   questions = shuffleArray(bank);
@@ -967,6 +1116,17 @@ function renderQuestion() {
   const q = questions[currentIdx];
   document.getElementById("qNumberLabel").textContent = `Soal No. ${currentIdx + 1} dari ${questions.length}`;
   document.getElementById("qTopicLabel").textContent = q.topic;
+
+  const imgBox = document.getElementById("questionImageBox");
+  const imgEl = document.getElementById("questionImageEl");
+  if (q.image && q.image.trim() !== "") {
+    imgEl.src = q.image;
+    imgBox.style.display = "block";
+  } else {
+    imgEl.src = "";
+    imgBox.style.display = "none";
+  }
+
   document.getElementById("questionText").innerHTML = q.question;
 
   const letters = ["A", "B", "C", "D"];
@@ -1044,6 +1204,7 @@ function confirmSubmit() {
 
 function finishExam(reasonNote) {
   examActive = false;
+  stopContinuousAlarm();
   clearInterval(timerInterval);
   document.body.classList.remove("exam-mode");
 
@@ -1068,6 +1229,7 @@ function finishExam(reasonNote) {
 
     const userText = uAns !== null ? `${letters[uAns]}. ${q.options[uAns]}` : "<em>Tidak dijawab</em>";
     const correctText = `${letters[q.answer]}. ${q.options[q.answer]}`;
+    const imgHtml = q.image ? `<div style="margin:8px 0;"><img src="${q.image}" style="max-height:160px; border-radius:8px; border:1px solid #cbd5e1;"></div>` : "";
 
     const item = document.createElement("div");
     item.className = `review-item ${isCorrect ? "correct" : "wrong"}`;
@@ -1075,6 +1237,7 @@ function finishExam(reasonNote) {
       <span class="badge-status ${isCorrect ? "badge-correct" : "badge-wrong"}">
         ${isCorrect ? "✔ BENAR" : "✖ SALAH"} — Soal No. ${idx + 1} (${q.topic})
       </span>
+      ${imgHtml}
       <p style="font-weight:600; margin-bottom:8px;">${q.question}</p>
       <p style="font-size:0.92rem;">Jawaban Kamu: <strong>${userText}</strong></p>
       ${!isCorrect ? `<p style="font-size:0.92rem; color:var(--success);">Kunci Jawaban: <strong>${correctText}</strong></p>` : ""}
@@ -1086,7 +1249,6 @@ function finishExam(reasonNote) {
   const wrongCount = questions.length - correctCount;
   const finalScore = Math.round((correctCount / questions.length) * 100);
 
-  // Simpan hasil + log pelanggaran siswa ke Rekap Guru/Admin
   const recaps = getRecaps();
   const nowStr = new Date().toLocaleString("id-ID", {
     day: "2-digit", month: "2-digit", year: "numeric",
@@ -1116,7 +1278,7 @@ function finishExam(reasonNote) {
   document.getElementById("statViolation").textContent = `${violations}x`;
 }
 
-// ================= KEAMANAN ANTI-KECURANGAN =================
+// ================= KEAMANAN ANTI-KECURANGAN + ALARM =================
 function triggerViolation(reason) {
   if (!examActive) return;
   const settings = getSettings();
@@ -1127,8 +1289,11 @@ function triggerViolation(reason) {
   document.getElementById("violationDisplay").textContent = `Pelanggaran: ${violations} / ${settings.maxViolations}`;
 
   if (violations >= settings.maxViolations) {
+    playSingleSirenPulse();
     finishExam(`Ditutup otomatis akibat pelanggaran (${violations}x: ${reason})`);
   } else {
+    // Bunyikan sirine terus-menerus dan getarkan perangkat sampai siswa menekan tombol lanjut
+    startContinuousAlarm();
     document.getElementById("cheatMessage").innerHTML =
       `Terdeteksi: <strong>${reason}</strong>.<br>Pelanggaran ke-<strong>${violations} dari ${settings.maxViolations}</strong> telah dicatat ke laporan guru!`;
     document.getElementById("cheatModal").style.display = "flex";
@@ -1136,6 +1301,7 @@ function triggerViolation(reason) {
 }
 
 function resumeExamFullscreen() {
+  stopContinuousAlarm();
   document.getElementById("cheatModal").style.display = "none";
   requestFullscreenSafe();
 }
@@ -1275,7 +1441,64 @@ function exportRecapCSV() {
   link.click();
 }
 
-// --- 2. Kelola Bank Soal (Tambah / Edit / Hapus) ---
+// --- 2. Pengolahan Gambar Soal (Upload & Kompresi Otomatis) ---
+function handleImageUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      // Kompresi gambar agar ukuran ringan (maksimal lebar 550px)
+      const canvas = document.createElement("canvas");
+      const maxWidth = 550;
+      let width = img.width;
+      let height = img.height;
+
+      if (width > maxWidth) {
+        height = Math.round((height * maxWidth) / width);
+        width = maxWidth;
+      }
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, width, height);
+
+      currentUploadedImageBase64 = canvas.toDataURL("image/jpeg", 0.78);
+      document.getElementById("qImageUrlInput").value = "";
+      showImagePreview(currentUploadedImageBase64);
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleImageUrlInput(url) {
+  const trimmed = url.trim();
+  if (trimmed) {
+    currentUploadedImageBase64 = trimmed;
+    document.getElementById("qImageFileInput").value = "";
+    showImagePreview(trimmed);
+  } else {
+    removeSelectedImage();
+  }
+}
+
+function showImagePreview(src) {
+  document.getElementById("imgPreviewEl").src = src;
+  document.getElementById("imgPreviewWrap").style.display = "block";
+}
+
+function removeSelectedImage() {
+  currentUploadedImageBase64 = "";
+  document.getElementById("qImageFileInput").value = "";
+  document.getElementById("qImageUrlInput").value = "";
+  document.getElementById("imgPreviewEl").src = "";
+  document.getElementById("imgPreviewWrap").style.display = "none";
+}
+
+// --- 3. Kelola Bank Soal (Tambah / Edit / Hapus) ---
 function renderAdminQuestionList() {
   const bank = getBankSoal();
   const container = document.getElementById("adminQuestionList");
@@ -1289,16 +1512,20 @@ function renderAdminQuestionList() {
 
   const letters = ["A", "B", "C", "D"];
   bank.forEach((q, idx) => {
+    const imgPreview = q.image
+      ? `<div style="margin:6px 0;"><img src="${q.image}" style="max-height:120px; border-radius:8px; border:1px solid #cbd5e1;"></div>`
+      : "";
     const card = document.createElement("div");
     card.className = "q-admin-card";
     card.innerHTML = `
       <div class="q-admin-card-header">
-        <span style="font-weight:700; color:var(--primary);">No. ${idx + 1} &bull; ${q.topic}</span>
+        <span style="font-weight:700; color:var(--primary);">No. ${idx + 1} &bull; ${q.topic} ${q.image ? '🖼️' : ''}</span>
         <div style="display:flex; gap:6px;">
           <button class="btn btn-warning btn-sm" onclick="editQuestion(${idx})">✏️ Edit</button>
           <button class="btn btn-danger btn-sm" onclick="deleteQuestion(${idx})">🗑️ Hapus</button>
         </div>
       </div>
+      ${imgPreview}
       <p style="margin-bottom:8px; font-weight:600;">${q.question}</p>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px; font-size:0.88rem; margin-bottom:6px;">
         ${q.options.map((opt, i) => `
@@ -1330,7 +1557,14 @@ function saveQuestion() {
   }
 
   const bank = getBankSoal();
-  const newObj = { topic, question, options: [optA, optB, optC, optD], answer, explanation };
+  const newObj = {
+    topic,
+    image: currentUploadedImageBase64,
+    question,
+    options: [optA, optB, optC, optD],
+    answer,
+    explanation
+  };
 
   if (editIdx >= 0) {
     bank[editIdx] = newObj;
@@ -1357,6 +1591,17 @@ function editQuestion(idx) {
   document.getElementById("optDInput").value = q.options[3];
   document.getElementById("qAnswerInput").value = q.answer;
   document.getElementById("qExplanationInput").value = q.explanation;
+
+  if (q.image) {
+    currentUploadedImageBase64 = q.image;
+    if (q.image.startsWith("http")) {
+      document.getElementById("qImageUrlInput").value = q.image;
+    }
+    showImagePreview(q.image);
+  } else {
+    removeSelectedImage();
+  }
+
   document.getElementById("btnCancelEdit").style.display = "inline-flex";
 }
 
@@ -1372,6 +1617,7 @@ function resetQuestionForm() {
   document.getElementById("qAnswerInput").value = "0";
   document.getElementById("qExplanationInput").value = "";
   document.getElementById("btnCancelEdit").style.display = "none";
+  removeSelectedImage();
 }
 
 function deleteQuestion(idx) {
@@ -1386,13 +1632,13 @@ function copyQuestionsCodeForGitHub() {
   const bank = getBankSoal();
   const codeSnippet = `const DEFAULT_BANK_SOAL = ${JSON.stringify(bank, null, 2)};`;
   navigator.clipboard.writeText(codeSnippet).then(() => {
-    alert("Kode Bank Soal terbaru berhasil disalin!\n\nJika ingin soal ini permanen untuk semua HP/laptop siswa di GitHub, timpa bagian 'const DEFAULT_BANK_SOAL = [...]' di file index.html GitHub Anda dengan kode yang baru disalin.");
+    alert("Kode Bank Soal (termasuk gambar) berhasil disalin!\n\nTimpa bagian 'const DEFAULT_BANK_SOAL = [...]' di file index.html GitHub Anda agar soal & gambar permanen tampil di semua HP/laptop siswa.");
   }).catch(() => {
     alert("Gagal menyalin otomatis. Pastikan browser mengizinkan akses clipboard.");
   });
 }
 
-// --- 3. Pengaturan Ujian ---
+// --- 4. Pengaturan Ujian ---
 function saveExamSettings() {
   const token = document.getElementById("setTokenInput").value.trim().toUpperCase();
   const durationMinutes = parseInt(document.getElementById("setDurationInput").value);
